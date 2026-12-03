@@ -8,6 +8,13 @@
 <meta name="theme-color" content="#0c0f12">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="더트래블">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="더트래블 | The Travel">
 <meta property="og:description" content="멈추어 버린 시간들 속의 바래진 추억을 찾아가는 여행">
 <meta property="og:type" content="website">
@@ -1902,6 +1909,38 @@ function fsToggleLand(){
 var L=document.querySelectorAll('.bnav a[data-s]');
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){L.forEach(function(a){a.classList.toggle('on',a.dataset.s===e.target.id)})}})},{rootMargin:'-45% 0px -50% 0px'});
 ['top','map','tours','build','contact'].forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+})();
+</script>
+<style>
+#pwaInstall{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#pwaInstall.show{display:flex}
+#pwaInstall button.go{background:var(--gold);color:#0c0f12;font-weight:700;padding:8px 16px;border-radius:999px;font-size:.9rem}
+#pwaInstall button.x{width:32px;height:32px;color:var(--mute);font-size:1.1rem}
+#pwaInstall span{font-size:.9rem}
+</style>
+<div id="pwaInstall" role="dialog" aria-label="앱 설치"><span>📲 앱으로 설치</span><button type="button" class="go" id="pwaGo">설치</button><button type="button" class="x" id="pwaX" aria-label="닫기">✕</button></div>
+<script>
+(function(){
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+  var dp=null,box=document.getElementById('pwaInstall');
+  function dismissed(){try{return sessionStorage.getItem('pwaX')==='1'}catch(e){return false}}
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();dp=e;
+    if(box&&!dismissed())box.classList.add('show');
+  });
+  var go=document.getElementById('pwaGo'),x=document.getElementById('pwaX');
+  if(go)go.addEventListener('click',function(){
+    if(!dp)return;dp.prompt();
+    dp.userChoice.finally(function(){dp=null;box.classList.remove('show')});
+  });
+  if(x)x.addEventListener('click',function(){
+    box.classList.remove('show');try{sessionStorage.setItem('pwaX','1')}catch(e){}
+  });
+  window.addEventListener('appinstalled',function(){dp=null;if(box)box.classList.remove('show')});
 })();
 </script>
 </body>
